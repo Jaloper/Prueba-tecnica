@@ -1,0 +1,5 @@
+[
+    { "name": "Xabier", "age": 39, "office": "" },
+    { "name": "Miguel", "age": null, "office": "RIO" },
+    { "name": "Fran", "age": 31, "office": "RIO" }
+]
