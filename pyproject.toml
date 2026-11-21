@@ -1,0 +1,18 @@
+[project]
+name = "metadata-framework"
+version = "0.1.0"
+description = "Metadata-driven ingestion, validation and transformation framework built on PySpark."
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+# pycodestyle, pyflakes, isort, bugbear, pyupgrade, naming, simplify
+select = ["E", "F", "W", "I", "B", "UP", "N", "SIM"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

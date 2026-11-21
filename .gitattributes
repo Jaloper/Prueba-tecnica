@@ -1,2 +1,3 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Normalize line endings and keep LF in the working tree (files are mounted into a Linux container)
+* text=auto eol=lf
+*.pdf binary

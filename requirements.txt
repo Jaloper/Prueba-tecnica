@@ -1,0 +1,4 @@
+pyspark==3.5.3
+delta-spark==3.2.1
+PyYAML==6.0.2
+pydantic==2.9.2

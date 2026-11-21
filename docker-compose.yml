@@ -1,0 +1,13 @@
+services:
+  app:
+    build: .
+    image: metadata-framework:latest
+    working_dir: /app
+    environment:
+      CONFIG_PATH: ${CONFIG_PATH:-/app/config/metadata_configuration.yaml}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    volumes:
+      # Live code for development.
+      - ./:/app
+      # The YAML uses absolute /data/... paths, so local ./data is mounted there.
+      - ./data:/data

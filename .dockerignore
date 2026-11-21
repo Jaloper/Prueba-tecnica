@@ -1,0 +1,11 @@
+.git
+.gitignore
+.claude
+.agents
+.env
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.venv
+data/output
+docs
