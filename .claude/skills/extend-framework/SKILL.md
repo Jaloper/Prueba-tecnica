@@ -19,8 +19,8 @@ The engine must never change to support a new component. Each component lives in
 1. Confirm the component does not already exist in its registry.
 2. Implement it with native Spark functions (no UDFs, no `collect()`), following the signature of the
    existing entries in the same registry.
-   - Validation rule: return the Spark condition that marks a **failure** and an English message template
-     using the field name (e.g. `"{field} can't be null"`).
+   - Validation rule: return the Spark condition that marks a **failure** and an English, **all-lowercase**
+     message template using the field name (e.g. `"{field} can't be null"`).
    - Transformation: read its input from the DataFrame dict and register every output under a name
      derived from the step name.
 3. Register it under the exact name used in the YAML (keep the YAML's casing, e.g. `notEmpty`).

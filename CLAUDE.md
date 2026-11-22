@@ -14,7 +14,12 @@ the YAML must change the behaviour without touching the code.
   validation rules (`notNull`, `notEmpty`…), transformations (`validate_fields`, `add_fields`…), readers and
   writers by `format`.
 - `validate_fields` produces two implicit outputs: `<step_name>_ok` and `<step_name>_ko`.
-- `error code` is a single string: the messages of every failed rule joined together.
+- `error code` is a single string: the messages of every failed rule joined with `"; "`
+  (e.g. `office can't be blank; age can't be null`).
+- Error messages are **always lowercase**, built from a generic template in the rule definition plus the
+  field name, e.g. `office can't be blank`, `age can't be null`.
+- Delta does not allow spaces in column names (`error code`), so Delta tables are written with column
+  mapping enabled (`delta.columnMapping.mode = name`).
 - The YAML uses absolute `/data/...` paths; `./data` is mounted at `/data` in the container.
 
 Layout: `src/metadata_framework/` (code), `tests/`, `config/`, `data/input/` (sample data), `data/output/`
@@ -38,7 +43,8 @@ A PostToolUse hook runs `ruff format` + `ruff check --fix` in the container afte
 - Small, single-purpose modules. New components go into their registry (see the `extend-framework` skill).
 
 ## Rules (always)
-- Never hard-code field names, paths, rule names or messages in `src/`: they come from the YAML.
+- Never hard-code field names, paths or dataflow-specific values in `src/`: they come from the YAML. The only
+  messages in code are the generic, lowercase rule templates in the validation registry.
 - Every new component gets a unit test. Run the tests (`verify-pipeline` skill) before saying a task is done.
 - Do not modify `data/input/` (sample data from the assessment).
 - Never read or print `.env`; no credentials in the YAML or the code.

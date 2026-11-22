@@ -15,8 +15,8 @@ Run each step from the project root and stop at the first failure, reporting the
 5. **Outputs**: read every sink path declared in the YAML as Delta inside the container and show it.
    With the sample data and the default YAML the result must be:
    - OK (`/data/output/events/person`): only `Fran`, age 31, office `RIO`, plus a `dt` timestamp.
-   - KO (`/data/output/discards/person`): `Xabier` (office blank) and `Miguel` (age null), each with
-     an `error code` explaining the failure; no `dt` column.
+   - KO (`/data/output/discards/person`): `Xabier` with `error code` = `office can't be blank` and
+     `Miguel` with `error code` = `age can't be null` (always lowercase); no `dt` column.
 6. **Report**: counts per sink, test summary and any difference from the expected result.
 
 For the demo, also show that editing the YAML (e.g. removing the `notEmpty` rule) changes the output
