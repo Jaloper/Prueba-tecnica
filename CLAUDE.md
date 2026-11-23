@@ -10,7 +10,8 @@ the YAML must change the behaviour without touching the code.
 ## Architecture
 - The engine keeps a dict `name -> DataFrame`. Each source registers its `name`; each transformation reads
   `params.input` and registers its outputs.
-- Components are looked up in registries (plain dicts) by the type used in the YAML:
+- Components are looked up in registries (`Registry`, a thin dict wrapper filled with a decorator) by the
+  type used in the YAML:
   validation rules (`notNull`, `notEmpty`…), transformations (`validate_fields`, `add_fields`…), readers and
   writers by `format`.
 - `validate_fields` produces two implicit outputs: `<step_name>_ok` and `<step_name>_ko`.
@@ -41,6 +42,15 @@ A PostToolUse hook runs `ruff format` + `ruff check --fix` in the container afte
 - Use native Spark functions (`pyspark.sql.functions`). No Python UDFs, no `collect()`/`toPandas()` in the
   pipeline.
 - Small, single-purpose modules. New components go into their registry (see the `extend-framework` skill).
+
+## Working method (always)
+The code is built step by step. Talk to the user in Spanish.
+- **Before implementing a step**, briefly explain: the problem it solves, the files to create/modify and why,
+  and the technical decisions and why. Then **stop and wait for the user to approve the plan** before
+  writing any code.
+- **After finishing a step**, summarize the execution flow and the important functions, how it was verified,
+  and how the user can test it.
+- Never start the next step until the user says so, and never touch anything outside the current step.
 
 ## Rules (always)
 - Never hard-code field names, paths or dataflow-specific values in `src/`: they come from the YAML. The only
