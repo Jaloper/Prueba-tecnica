@@ -15,6 +15,9 @@ the YAML must change the behaviour without touching the code.
   validation rules (`notNull`, `notEmpty`…), transformations (`validate_fields`, `add_fields`…), readers and
   writers by `format`.
 - `validate_fields` produces two implicit outputs: `<step_name>_ok` and `<step_name>_ko`.
+- Transformations may `cache()` intermediate DataFrames but never unpersist them (outputs are lazy and the
+  sinks still need them). The engine calls `spark.catalog.clearCache()` in a `finally` block after all sinks
+  of each dataflow are written (dataflows run sequentially).
 - `error code` is a single string: the messages of every failed rule joined with `"; "`
   (e.g. `office can't be blank; age can't be null`).
 - Error messages are **always lowercase**, built from a generic template in the rule definition plus the
