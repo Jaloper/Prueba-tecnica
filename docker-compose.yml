@@ -6,6 +6,7 @@ services:
     environment:
       CONFIG_PATH: ${CONFIG_PATH:-/app/config/metadata_configuration.yaml}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      SPARK_MASTER: ${SPARK_MASTER:-local[*]}
     volumes:
       # Live code for development.
       - ./:/app

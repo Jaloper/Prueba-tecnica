@@ -39,3 +39,10 @@ def test_unknown_level_falls_back_to_info(monkeypatch: pytest.MonkeyPatch) -> No
 def test_py4j_noise_is_silenced() -> None:
     configure_logging("debug")
     assert logging.getLogger("py4j").level == logging.WARNING
+
+
+def test_run_id_is_added_to_every_line(capsys: pytest.CaptureFixture[str]) -> None:
+    configure_logging("info", run_id="abc123")
+    logging.getLogger("metadata_framework.engine").info("hello")
+
+    assert "[abc123] metadata_framework.engine - hello" in capsys.readouterr().err
