@@ -175,7 +175,8 @@ verify it. Commits were made only on request; the author reviewed and pushed.
   errors are sent back to the AI.
 - **Permissions** (`.claude/settings.json`): Docker and git commands allowed; `git push`, reading
   `.env` and recursive deletes denied.
-- **Prompts** used are listed in [`docs/`](docs/).
+- **Prompts**: the full conversation with the AI is in
+  [`docs/ai_conversation.md`](docs/ai_conversation.md).
 
 ## Project layout
 
