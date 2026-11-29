@@ -17,7 +17,11 @@ logger = logging.getLogger(__name__)
 
 
 class Writer(Protocol):
-    """Signature every registered writer must follow."""
+    """Signature every registered writer must follow.
+
+    A writer must write the DataFrame it receives (run an action on it): the engine counts the
+    rows written with `observe` on that DataFrame and waits for the count.
+    """
 
     def __call__(self, df: DataFrame, sink: SinkConfig) -> None: ...
 

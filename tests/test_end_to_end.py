@@ -24,9 +24,20 @@ INPUT_DIR = ROOT / "data" / "input"
 
 def local_yaml(tmp_path: Path) -> dict:
     """The project YAML with `/data/input` pointing to the sample data and outputs to `tmp_path`."""
-    text = PROJECT_YAML.read_text(encoding="utf-8")
-    text = text.replace("/data/input", str(INPUT_DIR)).replace("/data/output", str(tmp_path))
-    return yaml.safe_load(text)
+    metadata = yaml.safe_load(PROJECT_YAML.read_text(encoding="utf-8"))
+
+    def relocate(path: str) -> str:
+        return path.replace("/data/input", INPUT_DIR.as_posix()).replace(
+            "/data/output", tmp_path.as_posix()
+        )
+
+    # Rewrite the parsed values, not the YAML text, so any path characters are safe.
+    for flow in metadata["dataflows"]:
+        for source in flow["sources"]:
+            source["path"] = relocate(source["path"])
+        for sink in flow["sinks"]:
+            sink["paths"] = [relocate(path) for path in sink["paths"]]
+    return metadata
 
 
 def write_yaml(tmp_path: Path, metadata: dict) -> Path:
@@ -41,7 +52,13 @@ def read_delta(spark: SparkSession, path: Path) -> DataFrame:
 
 def test_assessment_example_from_the_command_line(spark: SparkSession, tmp_path: Path) -> None:
     config = write_yaml(tmp_path, local_yaml(tmp_path))
-    env = {**os.environ, "PYTHONPATH": str(ROOT / "src"), "SPARK_MASTER": "local[1]"}
+    # LOG_LEVEL is forced: the assertions below read INFO lines.
+    env = {
+        **os.environ,
+        "PYTHONPATH": str(ROOT / "src"),
+        "SPARK_MASTER": "local[1]",
+        "LOG_LEVEL": "INFO",
+    }
 
     result = subprocess.run(
         [sys.executable, "-m", "metadata_framework.main", "--config", str(config)],

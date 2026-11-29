@@ -97,7 +97,7 @@ def not_negative(field: str) -> RuleCheck:
 
 ```yaml
 - field: age
-  validations: [notNull, notNegative]   # KO: "age can't be null; age can't be negative"
+  validations: [notNull, notNegative]   # age -5 -> KO with "age can't be negative"
 ```
 
 Then add a unit test in `tests/` and a row to the table above.
@@ -108,7 +108,7 @@ Then add a unit test in `tests/` and a row to the table above.
 | Transformation | `transformations/<name>.py` (import it in `__init__.py`) | `(step, frames) -> {output_name: DataFrame}` |
 | Field function | `field_functions.py` | `() -> Column` |
 | Reader | `readers.py` | `(spark, source) -> DataFrame` |
-| Writer | `writers.py` | `(df, sink) -> None` (write to every path) |
+| Writer | `writers.py` | `(df, sink) -> None`: must write the given `df` to every path (rows are counted on it) |
 
 ## Configuration
 
@@ -126,7 +126,8 @@ Exit codes: `0` success, `1` runtime error, `2` invalid metadata.
 - **Native Spark functions only** (no Python UDFs, no `collect()`): Catalyst can optimise the whole
   plan and nothing leaves the JVM.
 - **Fail fast**: the YAML schema and every component name are checked before Spark starts;
-  `params` are checked when each step runs, before any sink is written.
+  `params` are checked when each step runs, before any sink of that dataflow is written (earlier
+  dataflows are already written).
 - **One pass over the data**: `validate_fields` caches its result, so OK and KO share one read;
   with several sink paths the data is cached so every copy is identical (same `dt`). The engine
   clears the cache after each dataflow.
@@ -144,7 +145,7 @@ Exit codes: `0` success, `1` runtime error, `2` invalid metadata.
 
 ## Testing
 
-105 tests (`pytest`), each Spark test in its own isolated session (`newSession()`):
+Run with `pytest`; each Spark test gets its own isolated session (`newSession()`):
 
 - **Unit**: every rule, function, transformation, reader and writer, including error cases.
 - **Engine**: full dataflow, row counts, several paths, cache cleared on failure.
@@ -154,7 +155,7 @@ Exit codes: `0` success, `1` runtime error, `2` invalid metadata.
 
 ## Traceability
 
-- Every log line carries a **run id**, also used in the Spark application name.
+- Every framework log line carries a **run id**, also used in the Spark application name.
 - Logs show each step, the rows written per sink and per-dataflow duration.
 - Each KO record keeps the reason it was rejected (`error code`).
 - Delta keeps a transaction log per table: ``DESCRIBE HISTORY delta.`<path>` `` lists every write
