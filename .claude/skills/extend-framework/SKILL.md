@@ -12,6 +12,7 @@ The engine must never change to support a new component. Each component lives in
 |---|---|---|
 | Validation rule | `validations: [notNull]` | `src/metadata_framework/validations.py` |
 | Transformation | `type: add_fields` | `src/metadata_framework/transformations/` |
+| Field function | `addFields[].function: current_timestamp` | `src/metadata_framework/field_functions.py` |
 | Reader | `sources[].format` | `src/metadata_framework/readers.py` |
 | Writer | `sinks[].format` | `src/metadata_framework/writers.py` |
 
